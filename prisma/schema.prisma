@@ -1,0 +1,157 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TaskStatus {
+  PENDING
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+  TIMEOUT
+}
+
+enum AgentKind {
+  OPENCLAW
+  CODEX
+  CLAUDE
+}
+
+enum AuditLevel {
+  INFO
+  WARN
+  ERROR
+}
+
+model User {
+  id          String      @id @default(cuid())
+  email       String      @unique
+  displayName String?
+  roles       UserRole[]
+  tasks       Task[]      @relation("TaskRequestedBy")
+  auditLogs   AuditLog[]  @relation("AuditActor")
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model Role {
+  id          String           @id @default(cuid())
+  name        String           @unique
+  description String?
+  users       UserRole[]
+  permissions RolePermission[]
+  policies    Policy[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model Permission {
+  id          String           @id @default(cuid())
+  resource    String
+  action      String
+  description String?
+  roles       RolePermission[]
+  policies    Policy[]
+  createdAt   DateTime         @default(now())
+
+  @@unique([resource, action])
+}
+
+model Policy {
+  id            String      @id @default(cuid())
+  roleId        String
+  permissionId  String
+  effect        String      @default("ALLOW")
+  conditions    Json?
+  role          Role        @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission    Permission  @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([roleId, effect])
+  @@index([permissionId, effect])
+}
+
+model UserRole {
+  userId     String
+  roleId     String
+  assignedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  assignedAt   DateTime   @default(now())
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model Task {
+  id              String      @id @default(cuid())
+  externalRef     String?     @unique
+  title           String
+  description     String?
+  status          TaskStatus  @default(PENDING)
+  agentKind       AgentKind
+  priority        Int         @default(100)
+  requestedById   String
+  requestedBy     User        @relation("TaskRequestedBy", fields: [requestedById], references: [id])
+  scheduledAt     DateTime?
+  startedAt       DateTime?
+  finishedAt      DateTime?
+  taskExecutions  TaskExecution[]
+  auditLogs       AuditLog[]
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
+
+model TaskExecution {
+  id            String      @id @default(cuid())
+  taskId         String
+  adapterRunId   String?
+  attempt        Int         @default(1)
+  status         TaskStatus  @default(PENDING)
+  inputPayload   Json?
+  outputPayload  Json?
+  errorMessage   String?
+  startedAt      DateTime?
+  finishedAt     DateTime?
+  task           Task        @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  auditLogs      AuditLog[]
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+}
+
+model AuditLog {
+  id              String         @id @default(cuid())
+  level           AuditLevel     @default(INFO)
+  eventType       String         @map("event_type")
+  message         String
+  metadata        Json?
+  actorUserId     String?        @map("actor_user_id")
+  taskId          String?        @map("task_id")
+  taskExecutionId String?        @map("task_execution_id")
+  actorUser       User?          @relation("AuditActor", fields: [actorUserId], references: [id])
+  task            Task?          @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  taskExecution   TaskExecution? @relation(fields: [taskExecutionId], references: [id], onDelete: SetNull)
+  createdAt       DateTime       @default(now()) @map("created_at")
+
+  @@index([eventType, createdAt])
+  @@index([taskId, createdAt])
+  @@index([taskExecutionId, createdAt])
+  @@map("audit_logs")
+}

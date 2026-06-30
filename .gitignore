@@ -1,0 +1,15 @@
+node_modules
+dist
+coverage
+.DS_Store
+.env
+.env.*
+!.env.example
+pnpm-lock.yaml
+npm-debug.log*
+yarn-error.log*
+.turbo
+.vite
+*.tsbuildinfo
+postgres-data
+redis-data

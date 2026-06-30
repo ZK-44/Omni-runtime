@@ -1,0 +1,13 @@
+{
+  "name": "@omni/audit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Audit domain package for Omni",
+  "dependencies": {
+    "pg": "^8.13.1"
+  },
+  "scripts": {
+    "build": "echo \"No build step for current Node implementation.\"",
+    "test": "node --test src/*.test.js"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@omni/scheduler",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Scheduler domain package for Omni",
+  "dependencies": {
+    "bullmq": "^5.56.3"
+  },
+  "scripts": {
+    "build": "echo \"No build step for current Node implementation.\"",
+    "test": "node --test src/*.test.js"
+  }
+}

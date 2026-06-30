@@ -1,0 +1,10 @@
+{
+  "name": "@omni/adapters",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Unified adapter contracts and implementations for Omni",
+  "scripts": {
+    "build": "echo \"No build step for current Node implementation.\"",
+    "test": "node --test src/*.test.js"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "omni",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Omni MVP monorepo for multi-agent trusted execution",
+  "packageManager": "pnpm@9.15.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm --workspace @omni/api run dev",
+    "dev:web": "npm --workspace @omni/web run dev",
+    "build": "npm --workspace @omni/api run build",
+    "build:web": "npm --workspace @omni/web run build",
+    "test": "node --test apps/api/src/*.test.js packages/adapters/src/*.test.js packages/audit/src/*.test.js packages/rbac/src/*.test.js packages/scheduler/src/*.test.js",
+    "lint": "echo \"Lint config will be added with module implementation.\"",
+    "prisma:validate": "echo \"Run after installing dependencies: pnpm prisma validate --schema prisma/schema.prisma\""
+  }
+}
